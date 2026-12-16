@@ -4,8 +4,9 @@ import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-quer
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Building2, LayoutDashboard, LogOut, ShieldCheck, Users, UserRound, ClipboardList, Menu, X } from "lucide-react";
+import { Building2, LayoutDashboard, LogOut, ShieldCheck, Users, UserRound, ClipboardList, Menu, X, FileText } from "lucide-react";
 import { api } from "./services/api";
+import { ProjectDetailsPage, ProjectFormPage, ProjectListPage } from "./ProjectPages";
 
 const queryClient = new QueryClient();
 
@@ -18,6 +19,8 @@ function Shell({ children }: { children: React.ReactNode }) {
   const logout = async () => { await api.logout(); queryClient.clear(); navigate("/login"); };
   const nav = [
     { label: "Dashboard", to: "/dashboard", icon: LayoutDashboard, show: true },
+    { label: "My projects", to: "/projects", icon: FileText, show: user?.permissions?.includes("projects.read.own") },
+    { label: "Project reviews", to: "/authority/projects", icon: ClipboardList, show: user?.permissions?.includes("projects.read.all") },
     { label: "User management", to: "/users", icon: Users, show: isAdmin || user?.permissions?.includes("users.read") },
     { label: "My profile", to: "/profile", icon: UserRound, show: true }
   ];
@@ -47,6 +50,12 @@ function Protected({ children }: { children: React.ReactNode }) {
   if (me.isLoading) return <div className="page-state">Loading BuildSafe…</div>;
   if (me.isError) return <Navigate to="/login" replace />;
   return <Shell>{children}</Shell>;
+}
+
+function RequirePermission({ permission, children }: { permission: string; children: React.ReactNode }) {
+  const { data: user } = useQuery({ queryKey: ["me"], queryFn: api.me });
+  if (!user?.permissions.includes(permission)) return <Navigate to="/unauthorized" replace />;
+  return <>{children}</>;
 }
 
 const loginSchema = z.object({ email: z.string().email("Enter a valid email"), password: z.string().min(1, "Password is required") });
@@ -117,22 +126,24 @@ function AuthCard({ title, subtitle, children }: { title: string; subtitle: stri
 
 function Dashboard() {
   const { data: user, isLoading } = useQuery({ queryKey: ["me"], queryFn: api.me });
+  const navigate = useNavigate();
   if (isLoading) return <div className="page-state">Loading dashboard…</div>;
   const role = user?.roles?.[0] || "PUBLIC_USER";
   const title = role === "SUPER_ADMIN" ? "Super administrator" : role === "INSPECTOR" || role === "INSPECTION_SUPERVISOR" ? "Inspector" : role === "DEVELOPER" || role === "CONTRACTOR" || role === "PROFESSIONAL" ? "Developer" : "Authority";
-  const navigate = useNavigate();
   const cards = role === "SUPER_ADMIN"
     ? [{ label: "User management", text: "Manage accounts, roles and account status.", icon: Users, to: "/users" }, { label: "Role & permissions", text: "Database-backed role and permission structure.", icon: ShieldCheck, to: "/users" }, { label: "Audit access", text: "Review append-only system activity.", icon: ClipboardList, to: "/profile" }]
+    : user?.permissions.includes("projects.read.own")
+      ? [{ label: "My projects", text: "Register projects, manage documents and respond to review requests.", icon: FileText, to: "/projects" }, { label: "Register a project", text: "Create a project draft and submit it for administrative review.", icon: Building2, to: "/projects/new" }, { label: "Profile", text: "View your registered account information.", icon: UserRound, to: "/profile" }]
+      : user?.permissions.includes("projects.read.all")
+        ? [{ label: "Project reviews", text: "Review project submissions and record administrative observations.", icon: ClipboardList, to: "/authority/projects" }, { label: "Profile", text: "View your registered account information.", icon: UserRound, to: "/profile" }]
     : [{ label: "Account status", text: user?.accountStatus || "ACTIVE", icon: ShieldCheck, to: "/profile" }, { label: "Profile", text: "View your registered account information.", icon: UserRound, to: "/profile" }];
   return <div><div className="page-heading"><div><p className="eyebrow">{title} workspace</p><h1>Good {new Date().getHours() < 12 ? "morning" : "afternoon"}, {user?.firstName}</h1></div></div><div className="dashboard-grid">{cards.map((card) => <button className="dashboard-card" key={card.label} onClick={() => navigate(card.to)}><card.icon /><h3>{card.label}</h3><p>{card.text}</p></button>)}</div><SectionNotice role={role} /></div>;
 }
 
 function SectionNotice({ role }: { role: string }) {
-  const content = role === "DEVELOPER" || role === "CONTRACTOR" || role === "PROFESSIONAL"
-    ? { title: "Project registration", text: "Project registration and document workflows are planned for Milestone 2 and are not available in this release." }
-    : role === "INSPECTOR" || role === "INSPECTION_SUPERVISOR"
-      ? { title: "Inspection assignments", text: "Inspection scheduling and evidence workflows are planned for a later milestone." }
-      : role === "SUPER_ADMIN" ? null : { title: "Project verification", text: "Project verification and preliminary compliance checks are planned for a later milestone." };
+  const content = role === "INSPECTOR" || role === "INSPECTION_SUPERVISOR"
+    ? { title: "Inspection assignments", text: "Inspection scheduling and evidence workflows are planned for a later milestone." }
+    : null;
   return content ? <div className="empty-state"><ClipboardList /><div><h3>{content.title}</h3><p>{content.text}</p></div></div> : null;
 }
 
@@ -160,6 +171,12 @@ export default function App() {
     <Route path="/reset-password" element={<ResetPassword />} />
     <Route path="/unauthorized" element={<Unauthorized />} />
     <Route path="/dashboard" element={<Protected><Dashboard /></Protected>} />
+    <Route path="/projects" element={<Protected><RequirePermission permission="projects.read.own"><ProjectListPage /></RequirePermission></Protected>} />
+    <Route path="/projects/new" element={<Protected><RequirePermission permission="projects.create"><ProjectFormPage /></RequirePermission></Protected>} />
+    <Route path="/projects/:id/edit" element={<Protected><RequirePermission permission="projects.update.own"><ProjectFormPage /></RequirePermission></Protected>} />
+    <Route path="/projects/:id" element={<Protected><RequirePermission permission="projects.read.own"><ProjectDetailsPage /></RequirePermission></Protected>} />
+    <Route path="/authority/projects" element={<Protected><RequirePermission permission="projects.read.all"><ProjectListPage authority /></RequirePermission></Protected>} />
+    <Route path="/authority/projects/:id" element={<Protected><RequirePermission permission="projects.read.all"><ProjectDetailsPage authority /></RequirePermission></Protected>} />
     <Route path="/users" element={<Protected><UsersPage /></Protected>} />
     <Route path="/profile" element={<Protected><Profile /></Protected>} />
     <Route path="*" element={<Navigate to="/dashboard" replace />} />
