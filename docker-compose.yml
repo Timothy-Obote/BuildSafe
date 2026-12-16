@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-buildsafe}
+      POSTGRES_USER: ${POSTGRES_USER:-buildsafe}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-buildsafe}
+    ports:
+      - "5432:5432"
+    volumes:
+      - buildsafe-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-buildsafe} -d ${POSTGRES_DB:-buildsafe}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  buildsafe-postgres:
