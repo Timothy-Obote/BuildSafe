@@ -6,9 +6,12 @@ import swagger from "@fastify/swagger";
 import swaggerUi from "@fastify/swagger-ui";
 import { PrismaClient } from "@prisma/client";
 import { hash, verify } from "@node-rs/argon2";
+import multipart from "@fastify/multipart";
 import crypto from "node:crypto";
 import { z } from "zod";
 import dotenv from "dotenv";
+import projectRoutes from "./modules/projects/routes";
+import { createPrivateDocumentStorage } from "./modules/projects/storage";
 
 dotenv.config();
 
@@ -69,10 +72,20 @@ function roleNames(user: NonNullable<Awaited<ReturnType<typeof getSessionUser>>>
   return new Set(user.roles.map((userRole) => userRole.role.name));
 }
 
+export type SessionUser = NonNullable<Awaited<ReturnType<typeof getSessionUser>>>;
+export type AuditLogger = typeof audit;
+
 export async function buildApp(): Promise<FastifyInstance> {
   const app = Fastify({ logger: true });
+  const maxFileSizeMb = Number(process.env.DOCUMENT_MAX_FILE_SIZE_MB || 10);
+  if (!Number.isFinite(maxFileSizeMb) || maxFileSizeMb < 1 || maxFileSizeMb > 50) {
+    throw new Error("DOCUMENT_MAX_FILE_SIZE_MB must be between 1 and 50");
+  }
+  const maxFileBytes = maxFileSizeMb * 1024 * 1024;
+  const documentStorage = createPrivateDocumentStorage();
   await app.register(cors, { origin: [process.env.FRONTEND_ORIGIN || "http://localhost:5173"], credentials: true });
   await app.register(cookie);
+  await app.register(multipart, { limits: { fileSize: maxFileBytes, files: 1, fields: 10 } });
   await app.register(rateLimit, { max: 100, timeWindow: "1 minute" });
   await app.register(swagger, { openapi: { info: { title: "BuildSafe API", version: "1.0.0" } } });
   await app.register(swaggerUi, { routePrefix: "/docs" });
@@ -83,10 +96,10 @@ export async function buildApp(): Promise<FastifyInstance> {
         const origin = request.headers.origin;
         const csrfHeader = request.headers["x-buildsafe-csrf"];
         if (origin && origin !== (process.env.FRONTEND_ORIGIN || "http://localhost:5173")) {
-          reply.code(403).send({ success: false, error: { code: "CSRF_REJECTED", message: "Request origin is not allowed" } });
+          return reply.code(403).send({ success: false, error: { code: "CSRF_REJECTED", message: "Request origin is not allowed" } });
         }
         if (csrfHeader !== "1") {
-          reply.code(403).send({ success: false, error: { code: "CSRF_REJECTED", message: "CSRF validation failed" } });
+          return reply.code(403).send({ success: false, error: { code: "CSRF_REJECTED", message: "CSRF validation failed" } });
         }
       }
     }
@@ -94,6 +107,19 @@ export async function buildApp(): Promise<FastifyInstance> {
 
   app.setErrorHandler((error, request, reply) => {
     app.log.error({ err: error, url: request.url });
+    if (error instanceof z.ZodError) {
+      return reply.code(400).send({
+        success: false,
+        error: {
+          code: "VALIDATION_ERROR",
+          message: "Request validation failed",
+          details: error.issues.map((issue) => ({ path: issue.path.join("."), message: issue.message }))
+        }
+      });
+    }
+    if (error instanceof Error && error.message === "PROJECT_CONFLICT") {
+      return reply.code(409).send({ success: false, error: { code: "PROJECT_CHANGED", message: "The project changed. Refresh and try again." } });
+    }
     const statusCode = typeof error === "object" && error !== null && "statusCode" in error
       ? Number((error as { statusCode?: number }).statusCode)
       : 500;
@@ -287,6 +313,16 @@ export async function buildApp(): Promise<FastifyInstance> {
     const query = z.object({ page: z.coerce.number().int().min(1).default(1), limit: z.coerce.number().int().min(1).max(100).default(20) }).parse(request.query);
     const [logs, total] = await Promise.all([prisma.auditLog.findMany({ skip: (query.page - 1) * query.limit, take: query.limit, orderBy: { createdAt: "desc" } }), prisma.auditLog.count()]);
     return ok(reply, { logs, pagination: { page: query.page, limit: query.limit, total, pages: Math.ceil(total / query.limit) } });
+  });
+
+  await app.register(projectRoutes, {
+    prefix: "/api/v1",
+    prisma,
+    getSessionUser,
+    permissionNames,
+    audit,
+    storage: documentStorage,
+    maxFileBytes
   });
 
   return app;
