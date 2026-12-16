@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="700" viewBox="0 0 1400 700" role="img" aria-labelledby="title description">
+  <title id="title">BuildSafe system overview</title>
+  <desc id="description">Developers and authorized officers use the web application. Requests pass through the Fastify API and authentication and permission checks to project services, PostgreSQL and PostGIS, and private document storage.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#53677e"/>
+    </marker>
+    <marker id="arrow-blue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2f6fa5"/>
+    </marker>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; fill: #20344d; }
+      .title { font-size: 30px; font-weight: 700; }
+      .subtitle { font-size: 16px; fill: #5e7085; }
+      .label { font-size: 14px; fill: #53677e; }
+      .node-text { font-size: 17px; font-weight: 600; text-anchor: middle; }
+      .node-subtext { font-size: 14px; font-weight: 400; fill: #53677e; text-anchor: middle; }
+      .actor { fill: #e8f2ff; stroke: #397bb8; stroke-width: 2; }
+      .process { fill: #ffffff; stroke: #536f8c; stroke-width: 2; }
+      .io { fill: #e8f7f1; stroke: #338a72; stroke-width: 2; }
+      .decision { fill: #fff3d4; stroke: #bf8a20; stroke-width: 2; }
+      .store { fill: #edf0ff; stroke: #6975ad; stroke-width: 2; }
+      .edge { fill: none; stroke: #53677e; stroke-width: 2; marker-end: url(#arrow); }
+      .request { fill: none; stroke: #2f6fa5; stroke-width: 2.5; marker-end: url(#arrow-blue); }
+      .response { fill: none; stroke: #73869a; stroke-width: 2; stroke-dasharray: 7 6; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect width="1400" height="700" fill="#f7f9fc"/>
+  <text class="title" x="700" y="48" text-anchor="middle">BuildSafe system overview</text>
+  <text class="subtitle" x="700" y="76" text-anchor="middle">Authenticated project and review workflows with private document storage</text>
+
+  <path class="request" d="M180 226 L265 285"/>
+  <path class="request" d="M180 420 L255 350"/>
+  <path class="request" d="M460 315 H520"/>
+  <path class="request" d="M700 315 H735"/>
+  <path class="request" d="M895 315 H970"/>
+  <path class="edge" d="M815 235 V145"/>
+  <path class="edge" d="M800 118 H310 V270"/>
+  <path class="request" d="M1170 285 L1200 205"/>
+  <path class="edge" d="M1200 190 L1170 305"/>
+  <path class="request" d="M1170 345 L1200 490"/>
+  <path class="edge" d="M1200 505 L1170 360"/>
+  <path class="response" d="M970 355 V565 H610 V355"/>
+  <path class="response" d="M610 355 V625 H355 V360"/>
+
+  <text class="label" x="188" y="250">Project information</text>
+  <text class="label" x="188" y="390">Review actions</text>
+  <text class="label" x="485" y="300">HTTPS</text>
+  <text class="label" x="700" y="300">Request</text>
+  <text class="label" x="916" y="300">Allowed</text>
+  <text class="label" x="830" y="188">Denied</text>
+  <text class="label" x="535" y="112">401 / 403 response</text>
+  <text class="label" x="1180" y="245">Project data</text>
+  <text class="label" x="1180" y="430">Private files</text>
+  <text class="label" x="790" y="555">API response</text>
+  <text class="label" x="430" y="615">Rendered project status and history</text>
+
+  <rect class="actor" x="30" y="195" width="150" height="62" rx="31"/>
+  <text class="node-text" x="105" y="233">Developer</text>
+  <rect class="actor" x="30" y="390" width="150" height="62" rx="31"/>
+  <text class="node-text" x="105" y="428">Authorized officer</text>
+
+  <polygon class="io" points="270,270 450,270 470,360 250,360"/>
+  <text class="node-text" x="360" y="309">React web</text>
+  <text class="node-subtext" x="360" y="333">application</text>
+
+  <rect class="process" x="520" y="275" width="180" height="80" rx="10"/>
+  <text class="node-text" x="610" y="321">Fastify API</text>
+
+  <polygon class="decision" points="815,235 895,315 815,395 735,315"/>
+  <text class="node-text" x="815" y="307">Authenticated</text>
+  <text class="node-text" x="815" y="330">&amp; permitted?</text>
+
+  <polygon class="io" points="810,90 950,90 965,145 795,145"/>
+  <text class="node-text" x="880" y="123">401 / 403</text>
+
+  <rect class="process" x="970" y="275" width="200" height="80" rx="10"/>
+  <text class="node-text" x="1070" y="309">Project and review</text>
+  <text class="node-subtext" x="1070" y="333">services</text>
+
+  <path class="store" d="M1200 145 C1200 128 1235 115 1295 115 C1355 115 1390 128 1390 145 V205 C1390 222 1355 235 1295 235 C1235 235 1200 222 1200 205 Z"/>
+  <ellipse class="store" cx="1295" cy="145" rx="95" ry="30"/>
+  <text class="node-text" x="1295" y="183">PostgreSQL</text>
+  <text class="node-subtext" x="1295" y="205">and PostGIS</text>
+
+  <path class="store" d="M1200 455 C1200 438 1235 425 1295 425 C1355 425 1390 438 1390 455 V515 C1390 532 1355 545 1295 545 C1235 545 1200 532 1200 515 Z"/>
+  <ellipse class="store" cx="1295" cy="455" rx="95" ry="30"/>
+  <text class="node-text" x="1295" y="493">Private document</text>
+  <text class="node-subtext" x="1295" y="515">storage</text>
+
+  <text class="subtitle" x="700" y="672" text-anchor="middle">Project, review, activity, and audit records stay in the database; document bytes stay in private storage.</text>
+</svg>

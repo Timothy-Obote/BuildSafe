@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1950" viewBox="0 0 1500 1950" role="img" aria-labelledby="title description">
+  <title id="title">BuildSafe project registration and review workflow</title>
+  <desc id="description">A developer creates a project draft, enters details, optionally uploads documents, and submits it. The API validates the request. An authorized officer reviews it and may request information; the developer responds and resubmits. This workflow does not represent statutory approval.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#53677e"/>
+    </marker>
+    <marker id="arrow-blue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2f6fa5"/>
+    </marker>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; fill: #20344d; }
+      .title { font-size: 30px; font-weight: 700; }
+      .subtitle { font-size: 16px; fill: #5e7085; }
+      .label { font-size: 15px; fill: #53677e; }
+      .node-text { font-size: 17px; font-weight: 600; text-anchor: middle; }
+      .node-subtext { font-size: 14px; fill: #53677e; text-anchor: middle; }
+      .process { fill: #ffffff; stroke: #536f8c; stroke-width: 2; }
+      .input { fill: #e8f7f1; stroke: #338a72; stroke-width: 2; }
+      .decision { fill: #fff3d4; stroke: #bf8a20; stroke-width: 2; }
+      .data { fill: #edf0ff; stroke: #6975ad; stroke-width: 2; }
+      .boundary { fill: #f0f3f7; stroke: #77869a; stroke-width: 2; }
+      .edge { fill: none; stroke: #53677e; stroke-width: 2; marker-end: url(#arrow); }
+      .main-edge { fill: none; stroke: #2f6fa5; stroke-width: 2.5; marker-end: url(#arrow-blue); }
+      .return-edge { fill: none; stroke: #73869a; stroke-width: 2; stroke-dasharray: 8 6; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect width="1500" height="1950" fill="#f7f9fc"/>
+  <text class="title" x="750" y="48" text-anchor="middle">Project registration and administrative review</text>
+  <text class="subtitle" x="750" y="76" text-anchor="middle">Developer submission, officer review, and the information-request response loop</text>
+
+  <path class="main-edge" d="M750 134 V170"/>
+  <path class="main-edge" d="M750 240 V275"/>
+  <path class="main-edge" d="M750 355 V390"/>
+  <path class="main-edge" d="M750 454 V490"/>
+  <path class="main-edge" d="M750 570 V590"/>
+  <path class="main-edge" d="M750 720 V760"/>
+  <path class="main-edge" d="M750 830 V850"/>
+  <path class="main-edge" d="M750 915 V940"/>
+  <path class="main-edge" d="M750 1080 V1125"/>
+  <path class="main-edge" d="M750 1225 V1270"/>
+  <path class="main-edge" d="M750 1335 V1370"/>
+  <path class="main-edge" d="M750 1435 V1450"/>
+  <path class="edge" d="M670 655 H330 V315 H585"/>
+  <path class="edge" d="M830 1010 H1062"/>
+  <path class="return-edge" d="M1225 980 V315 H925"/>
+  <path class="main-edge" d="M830 1510 H1000"/>
+  <path class="edge" d="M670 1510 H510"/>
+  <path class="main-edge" d="M1170 1540 V1570"/>
+  <path class="main-edge" d="M1170 1640 V1670"/>
+  <path class="main-edge" d="M1170 1750 V1780"/>
+  <path class="return-edge" d="M1340 1815 H1430 V1302 H880"/>
+  <path class="edge" d="M340 1545 V1590"/>
+
+  <text class="label" x="350" y="635">No: keep editing</text>
+  <text class="label" x="770" y="744">Yes</text>
+  <text class="label" x="860" y="995">No</text>
+  <text class="label" x="770" y="1110">Yes</text>
+  <text class="label" x="1235" y="300">Correct details</text>
+  <text class="label" x="850" y="1494">Yes</text>
+  <text class="label" x="540" y="1494">No</text>
+  <text class="label" x="1438" y="1600" transform="rotate(-90 1438 1600)">Back to officer queue</text>
+
+  <rect class="process" x="660" y="80" width="180" height="54" rx="27"/>
+  <text class="node-text" x="750" y="114">Start</text>
+
+  <rect class="process" x="620" y="170" width="260" height="70" rx="10"/>
+  <text class="node-text" x="750" y="212">Create or edit draft</text>
+
+  <polygon class="input" points="595,275 905,275 925,355 575,355"/>
+  <text class="node-text" x="750" y="309">Enter project, site,</text>
+  <text class="node-text" x="750" y="333">and team details</text>
+
+  <rect class="process" x="650" y="390" width="200" height="64" rx="10"/>
+  <text class="node-text" x="750" y="429">Save draft</text>
+
+  <polygon class="input" points="595,490 905,490 925,570 575,570"/>
+  <text class="node-text" x="750" y="524">Upload optional</text>
+  <text class="node-text" x="750" y="548">supporting documents</text>
+
+  <polygon class="decision" points="750,590 830,655 750,720 670,655"/>
+  <text class="node-text" x="750" y="650">Submit</text>
+  <text class="node-text" x="750" y="674">now?</text>
+
+  <rect class="process" x="620" y="760" width="260" height="70" rx="10"/>
+  <text class="node-text" x="750" y="789">Submit for</text>
+  <text class="node-text" x="750" y="813">administrative review</text>
+
+  <rect class="process" x="570" y="850" width="360" height="65" rx="10"/>
+  <rect class="process" x="579" y="859" width="342" height="47" rx="6" fill="none"/>
+  <text class="node-text" x="750" y="880">API validates fields, ownership,</text>
+  <text class="node-text" x="750" y="901">and permissions</text>
+
+  <polygon class="decision" points="750,940 830,1010 750,1080 670,1010"/>
+  <text class="node-text" x="750" y="1005">Valid</text>
+  <text class="node-text" x="750" y="1029">request?</text>
+
+  <polygon class="input" points="1070,980 1370,980 1388,1045 1050,1045"/>
+  <text class="node-text" x="1220" y="1020">Show validation errors</text>
+
+  <path class="data" d="M620 1150 C620 1136 680 1125 750 1125 C820 1125 880 1136 880 1150 V1200 C880 1214 820 1225 750 1225 C680 1225 620 1214 620 1200 Z"/>
+  <ellipse class="data" cx="750" cy="1150" rx="130" ry="25"/>
+  <text class="node-text" x="750" y="1176">Save project and</text>
+  <text class="node-subtext" x="750" y="1198">activity record</text>
+
+  <rect class="process" x="620" y="1270" width="260" height="65" rx="10"/>
+  <text class="node-text" x="750" y="1309">Authorized review queue</text>
+
+  <rect class="process" x="620" y="1370" width="260" height="65" rx="10"/>
+  <text class="node-text" x="750" y="1409">Officer starts review</text>
+
+  <polygon class="decision" points="750,1450 830,1510 750,1570 670,1510"/>
+  <text class="node-text" x="750" y="1505">More information</text>
+  <text class="node-text" x="750" y="1529">needed?</text>
+
+  <rect class="process" x="1000" y="1470" width="340" height="70" rx="10"/>
+  <text class="node-text" x="1170" y="1512">Officer records request</text>
+
+  <polygon class="input" points="1020,1570 1320,1570 1340,1640 1000,1640"/>
+  <text class="node-text" x="1170" y="1612">Developer views request</text>
+
+  <polygon class="input" points="1020,1670 1320,1670 1340,1750 1000,1750"/>
+  <text class="node-text" x="1170" y="1704">Developer responds and</text>
+  <text class="node-text" x="1170" y="1728">updates project details</text>
+
+  <rect class="process" x="1000" y="1780" width="340" height="70" rx="10"/>
+  <text class="node-text" x="1170" y="1822">Developer resubmits</text>
+
+  <rect class="process" x="170" y="1475" width="340" height="70" rx="10"/>
+  <text class="node-text" x="340" y="1517">Officer records observation</text>
+
+  <rect class="boundary" x="170" y="1590" width="340" height="84" rx="42"/>
+  <text class="node-text" x="340" y="1625">Further statutory decisions</text>
+  <text class="node-subtext" x="340" y="1649">are outside this workflow</text>
+
+  <text class="subtitle" x="750" y="1910" text-anchor="middle">A submission or review record is not a building permit or structural safety certification.</text>
+</svg>

@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1450" height="650" viewBox="0 0 1450 650" role="img" aria-labelledby="title description">
+  <title id="title">BuildSafe project lifecycle</title>
+  <desc id="description">Projects transition from draft to submitted, under review, information requested, and resubmitted. Resubmitted projects return to review. Eligible projects may be withdrawn with a reason.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#53677e"/>
+    </marker>
+    <marker id="arrow-red" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#a34c4c"/>
+    </marker>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; fill: #20344d; }
+      .title { font-size: 30px; font-weight: 700; }
+      .subtitle { font-size: 16px; fill: #5e7085; }
+      .label { font-size: 14px; fill: #53677e; }
+      .node-text { font-size: 17px; font-weight: 600; text-anchor: middle; }
+      .state { fill: #e8f2ff; stroke: #397bb8; stroke-width: 2; }
+      .requested { fill: #fff3d4; stroke: #bf8a20; stroke-width: 2; }
+      .withdrawn { fill: #fff0f0; stroke: #a34c4c; stroke-width: 2; }
+      .process { fill: #ffffff; stroke: #536f8c; stroke-width: 2; }
+      .decision { fill: #fff3d4; stroke: #bf8a20; stroke-width: 2; }
+      .edge { fill: none; stroke: #53677e; stroke-width: 2; marker-end: url(#arrow); }
+      .withdraw-edge { fill: none; stroke: #a34c4c; stroke-width: 2; stroke-dasharray: 7 6; marker-end: url(#arrow-red); }
+    </style>
+  </defs>
+  <rect width="1450" height="650" fill="#f7f9fc"/>
+  <text class="title" x="725" y="48" text-anchor="middle">Project lifecycle</text>
+  <text class="subtitle" x="725" y="76" text-anchor="middle">Each arrow is a permitted administrative status transition</text>
+
+  <path class="edge" d="M240 170 H320"/>
+  <path class="edge" d="M510 170 H590"/>
+  <path class="edge" d="M780 170 H860"/>
+  <path class="edge" d="M1050 170 H1130"/>
+  <path class="edge" d="M1225 210 V310 H685 V210"/>
+
+  <text class="label" x="280" y="150" text-anchor="middle">Developer submits</text>
+  <text class="label" x="550" y="150" text-anchor="middle">Officer starts review</text>
+  <text class="label" x="820" y="150" text-anchor="middle">Request information</text>
+  <text class="label" x="1090" y="150" text-anchor="middle">Developer resubmits</text>
+  <text class="label" x="950" y="300" text-anchor="middle">Officer starts another review</text>
+
+  <rect class="state" x="50" y="130" width="190" height="80" rx="12"/>
+  <text class="node-text" x="145" y="177">Draft</text>
+
+  <rect class="state" x="320" y="130" width="190" height="80" rx="12"/>
+  <text class="node-text" x="415" y="177">Submitted</text>
+
+  <rect class="state" x="590" y="130" width="190" height="80" rx="12"/>
+  <text class="node-text" x="685" y="177">Under review</text>
+
+  <rect class="requested" x="860" y="130" width="190" height="80" rx="12"/>
+  <text class="node-text" x="955" y="164">Information</text>
+  <text class="node-text" x="955" y="188">requested</text>
+
+  <rect class="state" x="1130" y="130" width="190" height="80" rx="12"/>
+  <text class="node-text" x="1225" y="177">Resubmitted</text>
+
+  <rect class="process" x="50" y="405" width="330" height="110" rx="10"/>
+  <text class="node-text" x="215" y="444">Withdrawal is available from:</text>
+  <text class="label" x="215" y="470" text-anchor="middle">Draft, Submitted, Information requested,</text>
+  <text class="label" x="215" y="492" text-anchor="middle">or Resubmitted</text>
+
+  <path class="edge" d="M380 460 H480"/>
+  <polygon class="decision" points="580,405 680,460 580,515 480,460"/>
+  <text class="node-text" x="580" y="455">Withdraw with</text>
+  <text class="node-text" x="580" y="479">a reason?</text>
+  <text class="label" x="430" y="444" text-anchor="middle">Eligible status</text>
+
+  <path class="withdraw-edge" d="M680 460 H840"/>
+  <text class="label" x="760" y="444" text-anchor="middle" fill="#a34c4c">Yes</text>
+  <rect class="withdrawn" x="840" y="425" width="230" height="70" rx="12"/>
+  <text class="node-text" x="955" y="467">Withdrawn</text>
+
+  <path class="edge" d="M580 515 V565 H840"/>
+  <text class="label" x="600" y="550">No: retain current status</text>
+  <rect class="process" x="840" y="535" width="230" height="60" rx="10"/>
+  <text class="node-text" x="955" y="572">Remain in current status</text>
+  <text class="subtitle" x="725" y="615" text-anchor="middle">Under review cannot be withdrawn through this workflow. No state represents statutory approval or safety certification.</text>
+</svg>

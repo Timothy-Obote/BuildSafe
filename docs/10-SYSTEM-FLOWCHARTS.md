@@ -47,43 +47,38 @@ flowchart TD
  N --> O([End])
 ```
 
-## FLOWCHART 3 — Future Developer Project Registration
+## FLOWCHART 3 — Developer Project Registration
 
 ```mermaid
 flowchart TD
  A([Start]) --> B[Developer Logs In]
- B --> C[Open Developer Dashboard]
- C --> D[Start Project Registration]
- D --> E[Enter Project Information]
- E --> F[Upload Required Documents]
- F --> G[Submit Project]
- G --> H[System Records Submission]
- H --> I[Project Awaits Authority Review]
+ B --> C[Create or Edit Draft]
+ C --> D[Enter Project and Team Details]
+ D --> E[Upload Private Versioned Documents]
+ E --> F{Ready to submit?}
+ F -->|No| C
+ F -->|Yes| G[Submit for Administrative Review]
+ G --> H[Record Status and Activity]
+ H --> I[Project Awaits Authorized Officer]
  I --> J([End])
 ```
-This workflow is planned for Milestone 2 and is not implemented in Milestone 1.
 
-## FLOWCHART 4 — Future Authority Verification
+## FLOWCHART 4 — Administrative Project Review
 
 ```mermaid
 flowchart TD
  A([Project Submitted]) --> B[Receive Project Information]
- B --> C[Run Preliminary Validation]
- C --> D{Information Complete?}
- D -->|No| E[Flag Missing Information]
- E --> F[Request Additional Information]
- F --> G[Developer Responds]
+ B --> C[Authorized Officer Starts Review]
+ C --> D[Review Project Details and Documents]
+ D --> E{More information needed?}
+ E -->|Yes| F[Record Request]
+ F --> G[Developer Responds and Resubmits]
  G --> C
- D -->|Yes| H[Send for Human Verification]
- H --> I[Officer Reviews Documents]
- I --> J{Verification Decision}
- J -->|More Information Needed| F
- J -->|Verified| K[Record Verification Outcome]
- J -->|Not Verified| L[Record Review Outcome]
- K --> M([End])
- L --> M
+ E -->|No| H[Record Administrative Observation]
+ H --> I[Continue Outside the Current Workflow]
+ I --> J([End])
 ```
-Automated checks never replace qualified engineering assessment or statutory approval.
+BuildSafe does not record an approval decision. This workflow is administrative and does not replace statutory approval or qualified engineering assessment.
 
 ## FLOWCHART 5 — Future Public Reporting
 
