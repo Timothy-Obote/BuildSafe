@@ -14,6 +14,59 @@ enum AccountStatus {
   DEACTIVATED
 }
 
+enum ProjectStatus {
+  DRAFT
+  SUBMITTED
+  UNDER_REVIEW
+  INFORMATION_REQUESTED
+  RESUBMITTED
+  WITHDRAWN
+}
+
+enum ConstructionStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  PAUSED
+  COMPLETED
+}
+
+enum ProjectDocumentType {
+  COUNTY_BUILDING_APPROVAL
+  NCA_REGISTRATION_EVIDENCE
+  ARCHITECTURAL_DRAWINGS
+  STRUCTURAL_DRAWINGS
+  ARCHITECT_DETAILS
+  STRUCTURAL_ENGINEER_DETAILS
+  CONTRACTOR_DETAILS
+  OTHER
+}
+
+enum DocumentVersionStatus {
+  CURRENT
+  SUPERSEDED
+}
+
+enum ProjectActivityType {
+  PROJECT_CREATED
+  PROJECT_UPDATED
+  PROJECT_SUBMITTED
+  PROJECT_WITHDRAWN
+  REVIEW_STARTED
+  REVIEW_OBSERVATION
+  INFORMATION_REQUESTED
+  DEVELOPER_RESPONSE
+  PROJECT_RESUBMITTED
+  DOCUMENT_UPLOADED
+  DOCUMENT_REPLACED
+  DOCUMENT_DOWNLOADED
+}
+
+enum ReviewRequestStatus {
+  OPEN
+  RESPONDED
+  CLOSED
+}
+
 model User {
   id              String           @id @default(uuid()) @db.Uuid
   email           String           @unique
@@ -30,6 +83,15 @@ model User {
   sessions        Session[]
   resetTokens     PasswordResetToken[]
   auditLogs       AuditLog[]       @relation("AuditActor")
+  projectsAsDeveloper Project[]    @relation("ProjectDeveloper")
+  projectsCreated     Project[]    @relation("ProjectCreator")
+  projectsUpdated     Project[]    @relation("ProjectUpdater")
+  projectMembers      ProjectMember[]
+  uploadedDocuments  ProjectDocument[]
+  uploadedVersions    ProjectDocumentVersion[]
+  projectActivities   ProjectActivity[]
+  reviewRequestsMade  ProjectReviewRequest[] @relation("ReviewRequester")
+  reviewResponses     ProjectReviewRequest[] @relation("ReviewResponder")
 
   @@map("users")
 }
@@ -122,4 +184,139 @@ model AuditLog {
   @@index([entityType, entityId])
   @@index([createdAt])
   @@map("audit_logs")
+}
+
+model Project {
+  id                    String             @id @default(uuid()) @db.Uuid
+  reference             String             @unique @map("project_reference")
+  name                  String             @map("project_name")
+  description           String?            @map("project_description")
+  projectType           String             @map("project_type")
+  constructionType      String             @map("construction_type")
+  intendedUse           String             @map("intended_use")
+  developerId           String             @map("developer_id") @db.Uuid
+  developerOrganization String?            @map("developer_organization")
+  status                ProjectStatus      @default(DRAFT) @map("project_status")
+  constructionStatus    ConstructionStatus @default(NOT_STARTED) @map("construction_status")
+  siteAddress           String             @map("site_address")
+  county                String             @default("Nairobi")
+  subCounty             String?            @map("sub_county")
+  ward                  String?
+  latitude              Float?
+  longitude             Float?
+  location              Unsupported("geography(Point, 4326)")?
+  parcelNumber          String?            @map("parcel_number")
+  estimatedStartDate    DateTime?          @map("estimated_start_date") @db.Date
+  estimatedCompletionDate DateTime?        @map("estimated_completion_date") @db.Date
+  numberOfFloors        Int?               @map("number_of_floors")
+  createdBy             String             @map("created_by") @db.Uuid
+  updatedBy             String?            @map("updated_by") @db.Uuid
+  submittedAt           DateTime?          @map("submitted_at")
+  createdAt             DateTime           @default(now()) @map("created_at")
+  updatedAt             DateTime           @updatedAt @map("updated_at")
+  developer             User               @relation("ProjectDeveloper", fields: [developerId], references: [id], onDelete: Restrict)
+  creator               User               @relation("ProjectCreator", fields: [createdBy], references: [id], onDelete: Restrict)
+  updater               User?              @relation("ProjectUpdater", fields: [updatedBy], references: [id], onDelete: SetNull)
+  members               ProjectMember[]
+  documents             ProjectDocument[]
+  activities            ProjectActivity[]
+  reviewRequests        ProjectReviewRequest[]
+
+  @@index([developerId, status])
+  @@index([status, submittedAt])
+  @@index([county, subCounty, ward])
+  @@index([createdAt])
+  @@map("projects")
+}
+
+model ProjectMember {
+  id                 String   @id @default(uuid()) @db.Uuid
+  projectId          String   @map("project_id") @db.Uuid
+  userId             String?  @map("user_id") @db.Uuid
+  fullName           String   @map("full_name")
+  organizationName   String?  @map("organization_name")
+  professionalRole   String   @map("professional_role")
+  registrationNumber String?  @map("registration_number")
+  email              String?
+  phoneNumber        String?  @map("phone_number")
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+  project            Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user               User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([projectId])
+  @@index([userId])
+  @@map("project_members")
+}
+
+model ProjectDocument {
+  id              String                  @id @default(uuid()) @db.Uuid
+  projectId       String                  @map("project_id") @db.Uuid
+  documentType    ProjectDocumentType     @map("document_type")
+  documentName    String                  @map("document_name")
+  description     String?
+  uploadedBy      String                  @map("uploaded_by") @db.Uuid
+  uploadedAt      DateTime                @default(now()) @map("uploaded_at")
+  currentVersionId String?                @unique @map("current_version_id") @db.Uuid
+  project         Project                 @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  uploader        User                    @relation(fields: [uploadedBy], references: [id], onDelete: Restrict)
+  versions        ProjectDocumentVersion[] @relation("DocumentVersions")
+  currentVersion  ProjectDocumentVersion? @relation("CurrentDocumentVersion", fields: [currentVersionId], references: [id], onDelete: SetNull)
+
+  @@index([projectId, documentType])
+  @@map("project_documents")
+}
+
+model ProjectDocumentVersion {
+  id               String                @id @default(uuid()) @db.Uuid
+  documentId       String                @map("document_id") @db.Uuid
+  versionNumber    Int                   @map("version_number")
+  storageKey       String                @unique @map("storage_key")
+  originalFilename String                @map("original_filename")
+  mimeType         String                @map("mime_type")
+  fileSize         Int                   @map("file_size")
+  uploadedBy       String                @map("uploaded_by") @db.Uuid
+  uploadedAt       DateTime              @default(now()) @map("uploaded_at")
+  status           DocumentVersionStatus @default(CURRENT)
+  document         ProjectDocument       @relation("DocumentVersions", fields: [documentId], references: [id], onDelete: Cascade)
+  currentFor       ProjectDocument?      @relation("CurrentDocumentVersion")
+  uploader         User                  @relation(fields: [uploadedBy], references: [id], onDelete: Restrict)
+
+  @@unique([documentId, versionNumber])
+  @@index([documentId, uploadedAt])
+  @@map("project_document_versions")
+}
+
+model ProjectActivity {
+  id          String              @id @default(uuid()) @db.Uuid
+  projectId   String              @map("project_id") @db.Uuid
+  actorUserId String?             @map("actor_user_id") @db.Uuid
+  type        ProjectActivityType
+  message     String
+  metadata    Json                @default("{}")
+  createdAt   DateTime            @default(now()) @map("created_at")
+  project     Project             @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  actor       User?               @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([projectId, createdAt])
+  @@index([actorUserId])
+  @@map("project_activities")
+}
+
+model ProjectReviewRequest {
+  id           String              @id @default(uuid()) @db.Uuid
+  projectId    String              @map("project_id") @db.Uuid
+  requestedBy  String              @map("requested_by") @db.Uuid
+  message      String
+  response     String?
+  respondedBy  String?             @map("responded_by") @db.Uuid
+  status       ReviewRequestStatus @default(OPEN)
+  createdAt    DateTime            @default(now()) @map("created_at")
+  respondedAt  DateTime?           @map("responded_at")
+  project      Project             @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  requester    User                @relation("ReviewRequester", fields: [requestedBy], references: [id], onDelete: Restrict)
+  responder    User?               @relation("ReviewResponder", fields: [respondedBy], references: [id], onDelete: SetNull)
+
+  @@index([projectId, status, createdAt])
+  @@map("project_review_requests")
 }

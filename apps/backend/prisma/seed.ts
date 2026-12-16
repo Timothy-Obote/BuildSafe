@@ -8,6 +8,10 @@ const roles = ["SUPER_ADMIN","NCA_OFFICER","COUNTY_OFFICER","INSPECTION_SUPERVIS
 const permissions = [
   "users.read","users.create","users.update","users.suspend",
   "projects.read","projects.create","projects.update","projects.verify",
+  "projects.read.own","projects.read.all","projects.update.own","projects.update.assigned",
+  "projects.submit","projects.withdraw","projects.review","projects.request_information",
+  "projects.read_history","projects.documents.upload","projects.documents.read",
+  "projects.documents.replace","projects.documents.download","projects.members.manage",
   "inspections.read","inspections.create","inspections.submit","inspections.review",
   "reports.read","reports.create","reports.review","audit.read","system.manage"
 ];
@@ -26,11 +30,11 @@ async function main() {
   });
 
   const mappings: Record<string, string[]> = {
-    NCA_OFFICER: ["users.read","projects.read","projects.verify","inspections.read","inspections.review","reports.read","reports.review","audit.read"],
-    COUNTY_OFFICER: ["projects.read","projects.verify","inspections.read","inspections.review","reports.read","reports.review"],
+    NCA_OFFICER: ["users.read","projects.read","projects.read.all","projects.review","projects.request_information","projects.read_history","projects.documents.read","projects.documents.download","projects.verify","inspections.read","inspections.review","reports.read","reports.review","audit.read"],
+    COUNTY_OFFICER: ["projects.read","projects.read.all","projects.review","projects.read_history","projects.documents.read","projects.documents.download","projects.verify","inspections.read","inspections.review","reports.read","reports.review"],
     INSPECTION_SUPERVISOR: ["inspections.read","inspections.create","inspections.review","projects.read"],
     INSPECTOR: ["inspections.read","inspections.submit","projects.read"],
-    DEVELOPER: ["projects.read","projects.create","projects.update","inspections.read","reports.create"],
+    DEVELOPER: ["projects.read","projects.read.own","projects.create","projects.update","projects.update.own","projects.submit","projects.withdraw","projects.read_history","projects.documents.upload","projects.documents.read","projects.documents.replace","projects.documents.download","projects.members.manage","inspections.read","reports.create"],
     CONTRACTOR: ["projects.read","inspections.read","reports.create"],
     PROFESSIONAL: ["projects.read","inspections.read","reports.create"],
     PUBLIC_USER: ["reports.create","reports.read"]
